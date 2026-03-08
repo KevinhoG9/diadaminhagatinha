@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mensagem ❤️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Lato:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --rose: #e8607a;
+      --blush: #f7c5ce;
+      --cream: #fff8f5;
+      --dark: #2a1a1f;
+      --mid: #7a4a55;
+    }
+
+    html, body { height: 100%; width: 100%; }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background: #1a0a10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .bg {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 70% 30%, #4a1020 0%, transparent 55%),
+        radial-gradient(ellipse at 20% 70%, #3a1525 0%, transparent 55%),
+        #1a0a10;
+      z-index: 0;
+    }
+
+    /* Decorative large quote mark */
+    .quote-bg {
+      position: fixed;
+      top: -2rem;
+      left: -2rem;
+      font-size: 25rem;
+      font-family: 'Playfair Display', serif;
+      color: var(--rose);
+      opacity: 0.04;
+      line-height: 1;
+      z-index: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 10;
+      max-width: 560px;
+      width: 100%;
+      padding: 0 1rem;
+    }
+
+    .step-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--rose);
+      opacity: 0.7;
+      margin-bottom: 2.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      animation: fadeIn 0.8s ease both;
+    }
+
+    .step-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--rose);
+      opacity: 0.3;
+    }
+
+    .title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 8vw, 3rem);
+      color: var(--cream);
+      margin-bottom: 2.5rem;
+      line-height: 1.15;
+      animation: fadeSlide 0.9s ease 0.15s both;
+    }
+
+    .title em {
+      color: var(--rose);
+      font-style: italic;
+    }
+
+    .message-block {
+      position: relative;
+      padding: 2.5rem 2.5rem 2.5rem 3rem;
+      margin-bottom: 3rem;
+      animation: fadeSlide 0.9s ease 0.3s both;
+    }
+
+    .message-block::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--rose), transparent);
+    }
+
+    .message-text {
+      font-size: clamp(1rem, 3.5vw, 1.2rem);
+      font-weight: 300;
+      color: var(--blush);
+      line-height: 1.85;
+    }
+
+    .message-text strong {
+      color: var(--cream);
+      font-weight: 400;
+    }
+
+    .btn-wrap {
+      animation: fadeSlide 0.9s ease 0.5s both;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 2.5rem;
+      background: var(--rose);
+      color: var(--cream);
+      border: none;
+      border-radius: 100px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 400;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.35s ease;
+      box-shadow: 0 8px 32px rgba(232, 96, 122, 0.35);
+    }
+
+    .btn:hover, .btn:active {
+      background: #d04a65;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(232, 96, 122, 0.5);
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.3s ease;
+    }
+
+    .btn:hover svg { transform: translateX(4px); }
+
+    /* Back link */
+    .back {
+      position: fixed;
+      top: 1.5rem;
+      left: 1.5rem;
+      z-index: 20;
+      color: var(--mid);
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .back:hover { color: var(--blush); }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="quote-bg">"</div>
+
+  <a href="index.html" class="back">← voltar</a>
+
+  <div class="wrapper">
+    <p class="step-label">Página 01</p>
+    <h1 class="title">Antes de<br/><em>tudo…</em></h1>
+
+    <div class="message-block">
+      <p class="message-text">
+        Hoje é o <strong>Dia das Mulheres</strong>, mas eu queria aproveitar esse dia
+        pra lembrar o quanto você é <strong>especial</strong>.<br/><br/>
+        Não é só hoje que você merece ser celebrada —
+        é todo dia, em cada momento pequeno e em cada grande conquista.<br/><br/>
+        Mas hoje, eu quis fazer algo diferente. Algo só pra você. ❤️
+      </p>
+    </div>
+
+    <div class="btn-wrap">
+      <a href="timeline.html" class="btn">
+        Continuar
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+  <script src="shared.js"></script>
+</body>
+</html>

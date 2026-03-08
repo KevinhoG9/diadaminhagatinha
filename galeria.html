@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nossas fotos 📸</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&family=Caveat:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--rose:#e8607a;--blush:#f7c5ce;--cream:#fff8f5;--dark:#2a1a1f;--mid:#7a4a55;}
+    html,body{min-height:100%;}
+    body{font-family:'Lato',sans-serif;background:#1a0a10;min-height:100vh;padding:5rem 1rem 4rem;display:flex;flex-direction:column;align-items:center;}
+    .bg{position:fixed;inset:0;background:radial-gradient(ellipse at 80% 20%,#3d1025 0%,transparent 50%),radial-gradient(ellipse at 20% 70%,#251030 0%,transparent 55%),#1a0a10;z-index:0;}
+    .back{position:fixed;top:1.5rem;left:1.5rem;z-index:20;color:var(--mid);font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;transition:color .3s;}
+    .back:hover{color:var(--blush);}
+    .wrapper{position:relative;z-index:10;max-width:680px;width:100%;}
+    .step-label{font-size:.65rem;letter-spacing:.35em;text-transform:uppercase;color:var(--rose);opacity:.7;margin-bottom:1rem;animation:fadeIn .8s ease both;}
+    .title{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,7vw,2.8rem);color:var(--cream);margin-bottom:.4rem;line-height:1.1;animation:fadeSlide .9s ease .1s both;}
+    .subtitle{font-size:.9rem;font-weight:300;color:var(--blush);opacity:.6;margin-bottom:3rem;animation:fadeSlide .9s ease .2s both;}
+
+    /* ── INSTRUÇÃO DE EDIÇÃO ── */
+    .edit-tip{
+      background:rgba(232,96,122,.07);border:1px dashed rgba(232,96,122,.25);
+      border-radius:12px;padding:1rem 1.25rem;
+      font-size:.78rem;color:var(--blush);line-height:1.65;
+      margin-bottom:2.5rem;animation:fadeIn .9s ease .3s both;
+    }
+    .edit-tip strong{color:var(--rose);}
+    .edit-tip code{font-family:monospace;background:rgba(232,96,122,.12);padding:.1em .35em;border-radius:3px;font-size:.8em;}
+
+    /* ── GRID ── */
+    .grid{
+      columns:2;column-gap:1rem;
+      margin-bottom:3rem;
+    }
+    @media(min-width:480px){.grid{columns:3;}}
+
+    /* ── POLAROID ── */
+    .polaroid{
+      break-inside:avoid;
+      display:inline-block;
+      width:100%;
+      background:#fdf8f2;
+      padding:.65rem .65rem .3rem;
+      border-radius:2px;
+      box-shadow:0 6px 24px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3);
+      transform:rotate(var(--rot));
+      transition:transform .35s cubic-bezier(.2,.8,.3,1), box-shadow .35s;
+      cursor:pointer;
+      opacity:0;
+      margin-bottom:1rem;
+      animation:polIn .7s ease var(--delay) forwards;
+    }
+    .polaroid:hover{
+      transform:rotate(0deg) scale(1.06) translateY(-6px) !important;
+      box-shadow:0 20px 60px rgba(0,0,0,.65),0 4px 12px rgba(0,0,0,.4);
+      z-index:10;position:relative;
+    }
+    @keyframes polIn{
+      from{opacity:0;transform:rotate(var(--rot)) translateY(20px) scale(.9);}
+      to{opacity:1;transform:rotate(var(--rot));}
+    }
+
+    /* Foto */
+    .pol-img{
+      width:100%;
+      aspect-ratio:1/1;
+      border-radius:1px;
+      overflow:hidden;
+      position:relative;
+      background:linear-gradient(135deg,var(--c1,#5a1a2a),var(--c2,#c0304a));
+      display:flex;align-items:center;justify-content:center;
+    }
+    .pol-img img{
+      width:100%;height:100%;
+      object-fit:cover;
+      display:block;
+      position:absolute;inset:0;
+    }
+    .pol-img .emoji-placeholder{
+      font-size:2.2rem;
+      position:relative;z-index:1;
+      /* Hidden when photo loads */
+    }
+    .pol-img img.loaded + .emoji-placeholder{display:none;}
+
+    /* Legenda escrita à mão */
+    .pol-caption{
+      font-family:'Caveat',cursive;
+      font-size:clamp(.9rem,3vw,1rem);
+      color:#4a2a30;
+      text-align:center;
+      padding:.45rem .2rem .2rem;
+      line-height:1.25;
+    }
+
+    /* ── LIGHTBOX ── */
+    .lightbox{
+      position:fixed;inset:0;background:rgba(5,0,8,.93);
+      z-index:9999;display:flex;align-items:center;justify-content:center;
+      opacity:0;pointer-events:none;transition:opacity .3s;
+      padding:1rem;
+    }
+    .lightbox.open{opacity:1;pointer-events:all;}
+    .lb-card{
+      background:#fdf8f2;
+      padding:1rem 1rem .6rem;
+      border-radius:2px;
+      max-width:min(88vw,400px);
+      width:100%;
+      box-shadow:0 30px 80px rgba(0,0,0,.8);
+      transform:scale(.92);transition:transform .3s;
+      text-align:center;
+    }
+    .lightbox.open .lb-card{transform:scale(1);}
+    .lb-img-wrap{
+      width:100%;aspect-ratio:1/1;
+      border-radius:1px;overflow:hidden;
+      background:linear-gradient(135deg,var(--lc1,#5a1a2a),var(--lc2,#c0304a));
+      display:flex;align-items:center;justify-content:center;
+      position:relative;margin-bottom:.6rem;
+    }
+    .lb-img-wrap img{width:100%;height:100%;object-fit:cover;display:none;}
+    .lb-img-wrap img.loaded{display:block;}
+    .lb-img-wrap .lb-emoji{font-size:4rem;}
+    .lb-cap{font-family:'Caveat',cursive;font-size:1.25rem;color:#4a2a30;padding:.3rem;}
+    .lb-close{
+      position:absolute;top:1rem;right:1rem;
+      background:none;border:none;color:var(--blush);
+      font-size:1.4rem;cursor:pointer;opacity:.6;
+      transition:opacity .2s;line-height:1;
+    }
+    .lb-close:hover{opacity:1;}
+    .lb-hint{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:#9a7a80;margin-top:.3rem;}
+
+    /* nav arrows */
+    .lb-nav{
+      display:flex;justify-content:space-between;margin-top:.75rem;gap:.5rem;
+    }
+    .lb-arrow{
+      background:rgba(232,96,122,.12);border:1px solid rgba(232,96,122,.25);
+      border-radius:8px;padding:.5rem 1rem;color:var(--rose);
+      font-size:.8rem;letter-spacing:.1em;cursor:pointer;transition:all .2s;
+      font-family:'Lato',sans-serif;flex:1;
+    }
+    .lb-arrow:hover{background:rgba(232,96,122,.25);}
+
+    /* ── NEXT BUTTON ── */
+    .btn-wrap{animation:fadeIn 1s ease .8s both;}
+    .btn{display:inline-flex;align-items:center;gap:.75rem;padding:1rem 2.5rem;background:var(--rose);color:var(--cream);border:none;border-radius:100px;font-family:'Lato',sans-serif;font-size:.85rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:all .35s;box-shadow:0 8px 32px rgba(232,96,122,.35);}
+    .btn:hover{background:#d04a65;transform:translateY(-2px);}
+
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes fadeSlide{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <a href="carta.html" class="back">← voltar</a>
+
+  <div class="wrapper">
+    <p class="step-label">Galeria</p>
+    <h1 class="title">Momentos nossos 📸</h1>
+    <p class="subtitle">Clica em cada foto pra ver de perto</p>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="btn-wrap">
+      <a href="musicas.html" class="btn">
+        Continuar
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <button class="lb-close" onclick="closeLB()">✕</button>
+    <div class="lb-card" onclick="event.stopPropagation()">
+      <div class="lb-img-wrap" id="lb-img-wrap">
+        <img id="lb-img" src="" alt=""/>
+        <span class="lb-emoji" id="lb-emoji"></span>
+      </div>
+      <p class="lb-cap" id="lb-cap"></p>
+      <p class="lb-hint">toque fora pra fechar</p>
+      <div class="lb-nav">
+        <button class="lb-arrow" onclick="navLB(-1)">← anterior</button>
+        <button class="lb-arrow" onclick="navLB(1)">próxima →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script>
+    // =====================================================
+    //  COLOQUE SUAS FOTOS AQUI!
+    //
+    //  file:    nome do arquivo de foto (ex: "foto1.jpg")
+    //           coloque null se não tiver foto ainda
+    //  caption: legenda escrita embaixo da polaroid
+    //  emoji:   aparece como placeholder se não houver foto
+    //  c1/c2:   cores do fundo (quando sem foto)
+    //  rot:     grau de inclinação da polaroid (-4 a 4)
+    // =====================================================
+    const photos = [
+      {
+        file: "foto2.jpeg",            // ← ex: "foto1.jpg"
+        caption: "''o começo de tudo''",
+        emoji: "✨",
+        c1: "#4a1520", c2: "#a03050",
+        rot: -2.5, delay: .1
+      },
+      {
+        file: "foto1.jpeg",            // ← ex: "foto2.jpg"
+        caption: "esse olhar",
+        emoji: "🌹",
+        c1: "#1a1540", c2: "#3040a0",
+        rot: 2, delay: .2
+      },
+      {
+        file:"foto5.jpeg",            // ← ex: "foto3.jpg"
+        caption: "momento",
+        emoji: "🌙",
+        c1: "#1a3a20", c2: "#306040",
+        rot: -1.5, delay: .25
+      },
+      {
+        file: "foto3.jpeg",            // ← ex: "foto4.jpg"
+        caption: "call",
+        emoji: "📞",
+        c1: "#5a3010", c2: "#b06020",
+        rot: 3, delay: .3
+      },
+      {
+        file: "foto6.jpeg",            // ← ex: "foto5.jpg"
+        caption: "safadinos",
+        emoji: "💕",
+        c1: "#3a1040", c2: "#7a2080",
+        rot: -3, delay: .35
+      },
+      {
+        file: "foto4.jpeg",            // ← ex: "foto6.jpg"
+        caption: "eu e você",
+        emoji: "❤️",
+        c1: "#4a1a10", c2: "#c05030",
+        rot: 1.5, delay: .4
+      },
+    ];
+
+    const grid = document.getElementById('grid');
+    let lbIdx = 0;
+
+    photos.forEach((p, i) => {
+      const pol = document.createElement('div');
+      pol.className = 'polaroid';
+      pol.style.cssText = `--rot:${p.rot}deg; --delay:${p.delay}s;`;
+
+      const imgTag = p.file
+        ? `<img src="${p.file}" alt="${p.caption}" loading="lazy" onload="this.classList.add('loaded')"/>`
+        : '';
+
+      pol.innerHTML = `
+        <div class="pol-img" style="--c1:${p.c1};--c2:${p.c2}">
+          ${imgTag}
+          <span class="emoji-placeholder">${p.emoji}</span>
+        </div>
+        <p class="pol-caption">${p.caption}</p>
+      `;
+      pol.onclick = () => openLB(i);
+      grid.appendChild(pol);
+    });
+
+    function openLB(i) {
+      lbIdx = i;
+      updateLB();
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function updateLB() {
+      const p = photos[lbIdx];
+      const wrap = document.getElementById('lb-img-wrap');
+      wrap.style.cssText = `--lc1:${p.c1};--lc2:${p.c2}`;
+
+      const img = document.getElementById('lb-img');
+      const em = document.getElementById('lb-emoji');
+
+      if (p.file) {
+        img.src = p.file;
+        img.onload = () => img.classList.add('loaded');
+        em.style.display = 'none';
+      } else {
+        img.src = '';
+        img.classList.remove('loaded');
+        em.style.display = '';
+        em.textContent = p.emoji;
+      }
+
+      document.getElementById('lb-cap').textContent = p.caption;
+    }
+
+    function navLB(dir) {
+      lbIdx = (lbIdx + dir + photos.length) % photos.length;
+      updateLB();
+    }
+
+    function closeLB() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    // Close on backdrop click
+    document.getElementById('lightbox').addEventListener('click', function(e) {
+      if (e.target === this) closeLB();
+    });
+
+    // Swipe support for mobile
+    let touchStartX = 0;
+    document.getElementById('lightbox').addEventListener('touchstart', e => {
+      touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    document.getElementById('lightbox').addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 50) navLB(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  </script>
+</body>
+</html>

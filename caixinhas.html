@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Caixinhas ❤️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&family=Caveat:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --rose:#e8607a;--blush:#f7c5ce;--cream:#fff8f5;
+      --dark:#2a1a1f;--mid:#7a4a55;
+    }
+    html,body{min-height:100%;}
+    body{
+      font-family:'Lato',sans-serif;background:#1a0a10;
+      min-height:100vh;padding:5rem 1rem 4rem;
+      display:flex;flex-direction:column;align-items:center;
+    }
+    .bg{
+      position:fixed;inset:0;
+      background:
+        radial-gradient(ellipse at 40% 60%,#3a0f25 0%,transparent 55%),
+        radial-gradient(ellipse at 70% 20%,#2a1520 0%,transparent 55%),
+        #1a0a10;
+      z-index:0;
+    }
+    .back{position:fixed;top:1.5rem;left:1.5rem;z-index:20;color:var(--mid);font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;transition:color .3s;}
+    .back:hover{color:var(--blush);}
+    .wrapper{position:relative;z-index:10;max-width:620px;width:100%;}
+
+    .step-label{font-size:.65rem;letter-spacing:.35em;text-transform:uppercase;color:var(--rose);opacity:.7;margin-bottom:1rem;animation:fadeIn .8s ease both;}
+    .title{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,7vw,2.8rem);color:var(--cream);margin-bottom:.4rem;line-height:1.1;animation:fadeSlide .9s ease .1s both;}
+    .subtitle{font-size:.9rem;font-weight:300;color:var(--blush);opacity:.6;margin-bottom:2.5rem;animation:fadeSlide .9s ease .2s both;}
+
+    /* Grid */
+    .boxes{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(170px,1fr));
+      gap:1rem;
+      margin-bottom:3rem;
+    }
+
+    /* Box */
+    .box{
+      position:relative;
+      perspective:600px;
+      cursor:pointer;
+      opacity:0;
+      animation:fadeSlide .7s ease var(--delay) forwards;
+    }
+
+    .box-inner{
+      position:relative;
+      width:100%;
+      transform-style:preserve-3d;
+      transition:transform .6s cubic-bezier(.4,0,.2,1);
+    }
+
+    .box.open .box-inner{transform:rotateY(180deg);}
+
+    .box-front,.box-back{
+      backface-visibility:hidden;
+      -webkit-backface-visibility:hidden;
+      border-radius:16px;
+      overflow:hidden;
+    }
+
+    .box-front{
+      background:rgba(255,248,245,.05);
+      border:1.5px solid rgba(232,96,122,.2);
+      padding:2rem 1rem;
+      display:flex;flex-direction:column;
+      align-items:center;justify-content:center;gap:.75rem;
+      min-height:160px;
+      transition:border-color .3s,background .3s;
+    }
+    .box:hover:not(.open) .box-front{
+      border-color:rgba(232,96,122,.5);
+      background:rgba(255,248,245,.08);
+    }
+
+    .box-front .lid{
+      font-size:2.2rem;
+      transition:transform .4s ease;
+    }
+    .box:hover:not(.open) .box-front .lid{transform:translateY(-6px) rotate(-10deg);}
+
+    .box-front .label{
+      font-family:'Caveat',cursive;
+      font-size:1.1rem;
+      color:var(--blush);
+      text-align:center;
+      line-height:1.3;
+    }
+
+    .box-front .hint{
+      font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;
+      color:var(--rose);opacity:.5;
+    }
+
+    .box-back{
+      position:absolute;inset:0;
+      transform:rotateY(180deg);
+      background:linear-gradient(135deg,var(--c1),var(--c2));
+      padding:1.25rem;
+      display:flex;flex-direction:column;
+      align-items:center;justify-content:center;
+      min-height:160px;
+    }
+
+    .box-back .msg-emoji{font-size:1.8rem;margin-bottom:.5rem;}
+    .box-back .msg-text{
+      font-family:'Caveat',cursive;
+      font-size:1.1rem;
+      color:#fff;
+      text-align:center;
+      line-height:1.5;
+    }
+
+    .close-hint{
+      font-size:.6rem;letter-spacing:.2em;
+      color:rgba(255,255,255,.5);text-transform:uppercase;
+      margin-top:.75rem;
+    }
+
+    /* Confetti burst */
+    .confetti-container{
+      position:fixed;inset:0;pointer-events:none;z-index:9990;
+    }
+
+    .btn-wrap{animation:fadeIn 1s ease .8s both;}
+    .btn{
+      display:inline-flex;align-items:center;gap:.75rem;
+      padding:1rem 2.5rem;background:var(--rose);color:var(--cream);
+      border:none;border-radius:100px;
+      font-family:'Lato',sans-serif;font-size:.85rem;font-weight:700;
+      letter-spacing:.15em;text-transform:uppercase;text-decoration:none;
+      cursor:pointer;transition:all .35s ease;
+      box-shadow:0 8px 32px rgba(232,96,122,.35);
+    }
+    .btn:hover{background:#d04a65;transform:translateY(-2px);}
+
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes fadeSlide{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes confettiFall{
+      0%{transform:translateY(-20px) rotate(0deg);opacity:1;}
+      100%{transform:translateY(100vh) rotate(720deg);opacity:0;}
+    }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <a href="galeria.html" class="back">← voltar</a>
+  <div class="confetti-container" id="confetti"></div>
+
+  <div class="wrapper">
+    <p class="step-label">Caixinhas de memória</p>
+    <h1 class="title">Abre cada uma<br/>com carinho 🎁</h1>
+    <p class="subtitle">Tem um segredo dentro de cada caixinha</p>
+
+    <div class="boxes" id="boxes"></div>
+
+    <div class="btn-wrap">
+      <a href="jogo.html" class="btn">
+        Continuar
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script>
+    // =============================================
+    // EDITE AS MEMÓRIAS AQUI!
+    // label = texto na frente da caixinha
+    // emoji + text = surpresa dentro
+    // c1/c2 = cores do fundo quando abrir
+    // =============================================
+    const memories = [
+      {
+        lid: '🎁',
+        label: 'O melhor de você',
+        emoji: '💫',
+        text: 'Você tem um sorriso que ilumina e um olhar maravilhoso.',
+        c1: '#5a1a2a', c2: '#a03050'
+      },
+      {
+        lid: '💌',
+        label: 'Uma coisa que admiro',
+        emoji: '🌟',
+        text: 'A sua força. Você supera qualquer coisa.',
+        c1: '#1a1a5a', c2: '#3040a0'
+      },
+      {
+        lid: '🌹',
+        label: 'Minha memória favorita',
+        emoji: '🎶',
+        text: 'Seu aniversário de 2024, foi a primeira vez que eu me senti realmente visto.',
+        c1: '#1a4a1a', c2: '#306030'
+      },
+      {
+        lid: '✨',
+        label: 'O que sinto por você',
+        emoji: '❤️',
+        text: 'Gratidão. Por existir e por fazer parte da minha vida.',
+        c1: '#4a1040', c2: '#8a2080'
+      },
+      {
+        lid: '🎀',
+        label: 'Um desejo',
+        emoji: '🌙',
+        text: 'Que você seja tão feliz quanto me faz feliz. Sempre.',
+        c1: '#3a2a10', c2: '#7a5020'
+      },
+      {
+        lid: '🦋',
+        label: 'Uma coisa especial',
+        emoji: '🌸',
+        text: 'Seu jeitinho estressado que eu amo',
+        c1: '#1a3a4a', c2: '#206080'
+      },
+    ];
+
+    const container = document.getElementById('boxes');
+    const delays = [.1,.2,.3,.25,.35,.4];
+
+    memories.forEach((m, i) => {
+      const box = document.createElement('div');
+      box.className = 'box';
+      box.style.setProperty('--delay', delays[i % delays.length] + 's');
+      box.style.setProperty('--c1', m.c1);
+      box.style.setProperty('--c2', m.c2);
+
+      box.innerHTML = `
+        <div class="box-inner">
+          <div class="box-front">
+            <span class="lid">${m.lid}</span>
+            <span class="label">${m.label}</span>
+            <span class="hint">toque pra abrir</span>
+          </div>
+          <div class="box-back" style="--c1:${m.c1};--c2:${m.c2}">
+            <span class="msg-emoji">${m.emoji}</span>
+            <p class="msg-text">${m.text}</p>
+            <span class="close-hint">toque pra fechar</span>
+          </div>
+        </div>
+      `;
+
+      box.onclick = () => {
+        const wasOpen = box.classList.contains('open');
+        box.classList.toggle('open');
+        if (!wasOpen) burst(box);
+      };
+
+      container.appendChild(box);
+    });
+
+    function burst(el) {
+      const rect = el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const colors = ['#e8607a','#f7c5ce','#ff8fa3','#ffd6e0','#fff'];
+      const container = document.getElementById('confetti');
+
+      for (let i = 0; i < 20; i++) {
+        const p = document.createElement('div');
+        const size = Math.random() * 8 + 4;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const angle = Math.random() * 360;
+        const dist = Math.random() * 100 + 40;
+        const dx = Math.cos(angle * Math.PI/180) * dist;
+
+        p.style.cssText = `
+          position:fixed;
+          left:${cx}px;top:${cy}px;
+          width:${size}px;height:${size}px;
+          background:${color};
+          border-radius:${Math.random()>.5?'50%':'2px'};
+          animation:confettiFall ${Math.random()*.8+.6}s ease forwards;
+          transform-origin:center;
+          pointer-events:none;
+          margin-left:${dx}px;
+        `;
+        container.appendChild(p);
+        setTimeout(() => p.remove(), 1500);
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Um pequeno lugar na internet pra você ❤️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --rose: #e8607a;
+      --blush: #f7c5ce;
+      --cream: #fff8f5;
+      --dark: #2a1a1f;
+      --mid: #7a4a55;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background: var(--dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* Animated gradient background */
+    .bg {
+      position: fixed;
+      inset: 0;
+      background: 
+        radial-gradient(ellipse at 20% 50%, #5a1a2a 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, #3d0f1f 0%, transparent 50%),
+        radial-gradient(ellipse at 60% 80%, #4a1525 0%, transparent 50%),
+        #1a0a10;
+      z-index: 0;
+    }
+
+    /* Floating particles */
+    .particles {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--rose);
+      opacity: 0;
+      animation: floatUp var(--dur) ease-in infinite;
+      animation-delay: var(--delay);
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(110vh) scale(0); opacity: 0; }
+      10% { opacity: 0.4; }
+      90% { opacity: 0.1; }
+      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+
+    /* Main card */
+    .card {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: clamp(2rem, 8vw, 4rem) clamp(2rem, 8vw, 5rem);
+      max-width: 520px;
+      width: 90%;
+    }
+
+    .eyebrow {
+      font-family: 'Lato', sans-serif;
+      font-weight: 300;
+      font-size: clamp(0.65rem, 2.5vw, 0.8rem);
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--blush);
+      opacity: 0.7;
+      margin-bottom: 1.5rem;
+      animation: fadeSlide 1s ease both;
+    }
+
+    .title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 8vw, 3.8rem);
+      line-height: 1.1;
+      color: var(--cream);
+      margin-bottom: 0.4em;
+      animation: fadeSlide 1s ease 0.2s both;
+    }
+
+    .title span {
+      color: var(--rose);
+      font-style: italic;
+    }
+
+    .subtitle {
+      font-size: clamp(0.9rem, 3vw, 1.05rem);
+      font-weight: 300;
+      color: var(--blush);
+      opacity: 0.85;
+      line-height: 1.7;
+      margin-bottom: 3rem;
+      animation: fadeSlide 1s ease 0.4s both;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 1rem 3rem;
+      background: transparent;
+      color: var(--cream);
+      border: 1.5px solid rgba(232, 96, 122, 0.6);
+      border-radius: 100px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+      animation: fadeSlide 1s ease 0.6s both;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--rose);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+      z-index: -1;
+    }
+
+    .btn:hover::before, .btn:active::before { transform: scaleX(1); }
+    .btn:hover, .btn:active { border-color: var(--rose); }
+
+    /* Decorative line */
+    .divider {
+      width: 40px;
+      height: 1px;
+      background: var(--rose);
+      margin: 1.5rem auto 2rem;
+      opacity: 0.5;
+      animation: fadeSlide 1s ease 0.3s both;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Bottom flourish */
+    .flourish {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--mid);
+      z-index: 10;
+      animation: fadeSlide 1s ease 1s both;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg"></div>
+
+  <div class="particles" id="particles"></div>
+
+  <div class="card">
+    <p class="eyebrow">8 de Março · Dia das Mulheres</p>
+    <h1 class="title">Feliz Dia das<br/>Mulheres, <span>Clara</span> ❤️</h1>
+    <div class="divider"></div>
+    <p class="subtitle">Eu fiz um pequeno site<br/>só pra você.</p>
+    <a href="mensagem.html" class="btn">Entrar</a>
+  </div>
+
+  <p class="flourish">um pequeno lugar na internet pra você</p>
+
+  <script>
+    // Generate floating particles
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 30; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 6 + 2;
+      p.style.cssText = `
+        width: ${size}px;
+        height: ${size}px;
+        left: ${Math.random() * 100}%;
+        --dur: ${Math.random() * 10 + 8}s;
+        --delay: ${Math.random() * 10}s;
+        opacity: 0;
+      `;
+      // Some are heart-ish
+      if (Math.random() > 0.6) {
+        p.style.borderRadius = '50% 50% 0 50%';
+        p.style.transform = 'rotate(-45deg)';
+      }
+      container.appendChild(p);
+    }
+  </script>
+  <script src="shared.js"></script>
+</body>
+</html>
